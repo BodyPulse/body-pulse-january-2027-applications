@@ -28,3 +28,305 @@ const copy = {
     q8: "8. What has made it difficult for you to stay consistent with exercise in the past?",
     barrierOptions: ["Lack of time", "Lack of motivation", "Work or family responsibilities", "Not knowing what to do", "Not seeing the results I wanted", "Not having accountability", "I haven't found a workout I genuinely enjoy.", "Other"],
     q9: "9. When was the last time you genuinely made yourself and your wellbeing a priority?",
+    q10: "10. What would change in your life if you felt stronger, healthier, more confident and more consistent?",
+    q11: "11. Are you ready to make your health and fitness a priority in 2027?",
+    commitmentOptions: ["Yes, I'm ready to commit.", "Yes, but I need structure and accountability.", "I want to, but I need help finding consistency.", "I'm still figuring things out."],
+    q12: "12. Which training experience interests you?",
+    group: "Group training", private: "Private training", both: "Both",
+    q13: "13. What days and times are you generally available?",
+    q13Hint: "For example: weekday mornings, evenings, Saturdays…",
+    submit: "SUBMIT MY APPLICATION", back: "Back",
+    successTitle: "THANK YOU FOR APPLYING.",
+    success: "We've received your application for January 2027. We'll be in touch using the contact details you provided.",
+    required: "Please complete the required fields.",
+    error: "We couldn't submit your application just now. Please try again in a moment.",
+    setup: "The database connection still needs to be configured.",
+    footer: "Strength. Confidence. Progress."
+  },
+  fr: {
+    eyebrow: "BODY PULSE STUDIOS · ALMADIES, DAKAR",
+    title: "UNE VERSION PLUS FORTE DE TOI COMMENCE ICI.",
+    subtitle: "LES CANDIDATURES DE JANVIER 2027 SONT OUVERTES",
+    intro: "Une nouvelle année est l'occasion de te sentir plus forte, de gagner en confiance et de prendre du temps pour toi.",
+    detail: "Body Pulse propose des entraînements de renforcement musculaire en musique, dans une ambiance accueillante et en petits groupes. Candidate pour nous parler de tes objectifs.",
+    cta: "COMMENCER MA CANDIDATURE",
+    contactTitle: "COMMENÇONS PAR TES COORDONNÉES",
+    contactNote: "Indique tes coordonnées pour accéder au formulaire de candidature.",
+    name: "Nom complet", email: "Adresse e-mail", phone: "Téléphone / WhatsApp",
+    continue: "ACCÉDER AU FORMULAIRE",
+    appTitle: "TU MÉRITES CET INVESTISSEMENT.",
+    appNote: "Nous voulons apprendre à te connaître. Rien n'est plus important pour nous.",
+    q1: "1. Qu'aimes-tu vraiment faire ? Qu'est-ce qui te rend heureuse en dehors du travail et des responsabilités ?",
+    q2: "2. Lorsque la vie devient stressante ou pesante, que fais-tu généralement pour décompresser, te recentrer ou prendre soin de toi ?",
+    q3: "3. Comment décrirais-tu actuellement ta relation avec l'exercice et le fait de prendre soin de toi ?",
+    q4: "4. Qu'aimes-tu le plus dans ton corps ?",
+    q5: "5. Qu'aimerais-tu le plus changer, améliorer ou vivre avec davantage de confiance dans ton corps ?",
+    q6: "6. Quels sont tes principaux objectifs forme pour 2027 ? Plusieurs choix possibles.",
+    goalOptions: ["Affiner et tonifier", "Développer ma force", "Renforcer ma sangle abdominale", "Affiner ma taille", "Tonifier mes bras", "Tonifier mes jambes", "Rehausser et renforcer mes fessiers", "Améliorer ma posture", "Améliorer ma mobilité et ma souplesse", "Reprendre après une ancienne blessure", "Être plus régulière dans mes entraînements", "Améliorer ma condition physique et mon endurance", "Autre"],
+    other: "Si autre, précise",
+    q7: "7. À quoi ressemble actuellement ta routine sportive ?",
+    routineOptions: ["Je ne fais pas de sport actuellement.", "1 à 2 fois par semaine.", "3 à 4 fois par semaine.", "5 fois ou plus par semaine.", "Ma routine est irrégulière."],
+    q8: "8. Qu'est-ce qui t'a empêchée de rester régulière dans tes entraînements par le passé ?",
+    barrierOptions: ["Manque de temps", "Manque de motivation", "Responsabilités professionnelles ou familiales", "Ne pas savoir quoi faire", "Ne pas obtenir les résultats souhaités", "Manque de suivi et de responsabilisation", "Je n'ai pas encore trouvé un entraînement qui me plaît vraiment.", "Autre"],
+    q9: "9. Quand as-tu réellement fait de toi et de ton bien-être une priorité pour la dernière fois ?",
+    q10: "10. Qu'est-ce qui changerait dans ta vie si tu te sentais plus forte, en meilleure santé, plus confiante et plus régulière ?",
+    q11: "11. Es-tu prête à faire de ta santé et de ta forme une priorité en 2027 ?",
+    commitmentOptions: ["Oui, je suis prête à m'engager.", "Oui, mais j'ai besoin d'un cadre et d'un suivi.", "Je le souhaite, mais j'ai besoin d'aide pour être régulière.", "Je réfléchis encore."],
+    q12: "12. Quel type d'entraînement t'intéresse ?",
+    group: "Cours en groupe", private: "Séances privées", both: "Les deux",
+    q13: "13. Quels jours et horaires sont généralement disponibles pour toi ?",
+    q13Hint: "Exemple : matins en semaine, soirs, samedis…",
+    submit: "ENVOYER MA CANDIDATURE", back: "Retour",
+    successTitle: "MERCI POUR TA CANDIDATURE.",
+    success: "Nous avons bien reçu ta candidature pour janvier 2027. Nous te contacterons avec les coordonnées indiquées.",
+    required: "Merci de remplir les champs obligatoires.",
+    error: "Nous n'avons pas pu envoyer ta candidature. Réessaie dans un instant.",
+    setup: "La connexion à la base de données doit encore être configurée.",
+    footer: "Force. Confiance. Progression."
+  }
+};
+
+const initialAnswers = {
+  enjoyment: "", stress_reset: "", exercise_relationship: "",
+  body_appreciation: "", body_goals: "", fitness_goals: [],
+  fitness_goals_other: "", current_routine: "", consistency_barriers: [],
+  consistency_barriers_other: "", wellbeing_priority: "", desired_change: "",
+  commitment: "", training_interest: "", availability: ""
+};
+
+export default function App() {
+  const [lang, setLang] = useState("en");
+  const [step, setStep] = useState(0);
+  const [contact, setContact] = useState({ full_name: "", email: "", phone: "" });
+  const [answers, setAnswers] = useState(initialAnswers);
+  const [status, setStatus] = useState("idle");
+  const [message, setMessage] = useState("");
+  const t = copy[lang];
+
+  function updateContact(e) {
+    setContact({ ...contact, [e.target.name]: e.target.value });
+  }
+  function updateAnswer(e) {
+    const { name, value } = e.target;
+    setAnswers((current) => ({ ...current, [name]: value }));
+  }
+  function toggleListAnswer(name, value) {
+    setAnswers((current) => ({
+      ...current,
+      [name]: current[name].includes(value)
+        ? current[name].filter((item) => item !== value)
+        : [...current[name], value]
+    }));
+  }
+  function goToStep(nextStep) {
+    setMessage("");
+    setStep(nextStep);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function continueToApplication(e) {
+    e.preventDefault();
+    goToStep(2);
+  }
+
+  async function submitApplication(e) {
+    e.preventDefault();
+    const required = [
+      contact.full_name.trim(), contact.email.trim(), contact.phone.trim(),
+      answers.enjoyment.trim(), answers.stress_reset.trim(),
+      answers.exercise_relationship.trim(), answers.body_appreciation.trim(),
+      answers.body_goals.trim(), answers.fitness_goals.length,
+      answers.current_routine, answers.consistency_barriers.length,
+      answers.wellbeing_priority.trim(), answers.desired_change.trim(),
+      answers.commitment, answers.training_interest, answers.availability.trim()
+    ];
+    if (required.some((value) => !value)) {
+      setMessage(t.required);
+      return;
+    }
+    if (!supabase) {
+      setMessage(t.setup);
+      return;
+    }
+
+    setStatus("sending");
+    setMessage("");
+
+    const goalsText = [...answers.fitness_goals, answers.fitness_goals_other].filter(Boolean).join(", ");
+    const barriersText = [...answers.consistency_barriers, answers.consistency_barriers_other].filter(Boolean).join(", ");
+    const legacyExperience = [
+      `Relationship with exercise: ${answers.exercise_relationship}`,
+      `Current routine: ${answers.current_routine}`,
+      `Consistency barriers: ${barriersText}`,
+      `Wellbeing priority: ${answers.wellbeing_priority}`,
+      `Commitment: ${answers.commitment}`
+    ].join("\n");
+    const legacyWhy = [
+      `Enjoyment: ${answers.enjoyment}`,
+      `Stress reset: ${answers.stress_reset}`,
+      `What I love about my body: ${answers.body_appreciation}`,
+      `What I would like to improve: ${answers.body_goals}`,
+      `Desired life change: ${answers.desired_change}`
+    ].join("\n");
+
+    try {
+      const { error } = await supabase.from("january_2027_applications").insert({
+        ...contact,
+        training_interest: answers.training_interest,
+        goals: goalsText,
+        experience: legacyExperience,
+        availability: answers.availability,
+        why_body_pulse: legacyWhy,
+        answers,
+        language: lang,
+        status: "pending"
+      });
+      if (error) throw error;
+      setStatus("success");
+      goToStep(3);
+    } catch (error) {
+      console.error("Application submission error:", error);
+      setStatus("idle");
+      setMessage(t.error);
+    }
+  }
+
+  return (
+    <main className="page-shell">
+      <nav className="topbar">
+        <div className="wordmark" aria-label="Body Pulse"><span>B</span>ody<span>P</span>ulse</div>
+        <div className="lang-switch" aria-label="Language">
+          <button className={lang === "en" ? "active" : ""} onClick={() => setLang("en")} type="button">EN</button>
+          <span>/</span>
+          <button className={lang === "fr" ? "active" : ""} onClick={() => setLang("fr")} type="button">FR</button>
+        </div>
+      </nav>
+
+      <section className="hero">
+        <div className="hero-copy">
+          <p className="eyebrow">{t.eyebrow}</p>
+
+          {step === 0 && (
+            <>
+              <h1>{t.title}</h1>
+              <p className="hero-subtitle">{t.subtitle}</p>
+              <p className="intro">{t.intro}</p>
+              <p className="detail">{t.detail}</p>
+              <button className="primary" type="button" onClick={() => goToStep(1)}>{t.cta}<span>↗</span></button>
+            </>
+          )}
+
+          {step === 1 && (
+            <div className="form-panel">
+              <p className="step-label">01 / 02</p>
+              <h1>{t.contactTitle}</h1>
+              <p className="form-intro">{t.contactNote}</p>
+              <form onSubmit={continueToApplication}>
+                <label>{t.name}<input name="full_name" autoComplete="name" value={contact.full_name} onChange={updateContact} required /></label>
+                <label>{t.email}<input name="email" type="email" autoComplete="email" value={contact.email} onChange={updateContact} required /></label>
+                <label>{t.phone}<input name="phone" type="tel" autoComplete="tel" value={contact.phone} onChange={updateContact} required /></label>
+                <button className="primary" type="submit">{t.continue}<span>↗</span></button>
+              </form>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="form-panel">
+              <p className="step-label">02 / 02</p>
+              <h1>{t.appTitle}</h1>
+              <p className="form-intro">{t.appNote}</p>
+              <form onSubmit={submitApplication}>
+                <label>{t.q1}<textarea name="enjoyment" value={answers.enjoyment} onChange={updateAnswer} required /></label>
+                <label>{t.q2}<textarea name="stress_reset" value={answers.stress_reset} onChange={updateAnswer} required /></label>
+                <label>{t.q3}<textarea name="exercise_relationship" value={answers.exercise_relationship} onChange={updateAnswer} required /></label>
+                <label>{t.q4}<textarea name="body_appreciation" value={answers.body_appreciation} onChange={updateAnswer} required /></label>
+                <label>{t.q5}<textarea name="body_goals" value={answers.body_goals} onChange={updateAnswer} required /></label>
+
+                <fieldset>
+                  <legend>{t.q6}</legend>
+                  {t.goalOptions.map((option) => (
+                    <label className="choice" key={option}>
+                      <input type="checkbox" checked={answers.fitness_goals.includes(option)} onChange={() => toggleListAnswer("fitness_goals", option)} />{option}
+                    </label>
+                  ))}
+                </fieldset>
+                {answers.fitness_goals.includes(t.goalOptions[t.goalOptions.length - 1]) && (
+                  <label>{t.other}<input name="fitness_goals_other" value={answers.fitness_goals_other} onChange={updateAnswer} /></label>
+                )}
+
+                <fieldset>
+                  <legend>{t.q7}</legend>
+                  {t.routineOptions.map((option) => (
+                    <label className="choice" key={option}>
+                      <input type="radio" name="current_routine" value={option} checked={answers.current_routine === option} onChange={updateAnswer} required />{option}
+                    </label>
+                  ))}
+                </fieldset>
+
+                <fieldset>
+                  <legend>{t.q8}</legend>
+                  {t.barrierOptions.map((option) => (
+                    <label className="choice" key={option}>
+                      <input type="checkbox" checked={answers.consistency_barriers.includes(option)} onChange={() => toggleListAnswer("consistency_barriers", option)} />{option}
+                    </label>
+                  ))}
+                </fieldset>
+                {answers.consistency_barriers.includes(t.barrierOptions[t.barrierOptions.length - 1]) && (
+                  <label>{t.other}<input name="consistency_barriers_other" value={answers.consistency_barriers_other} onChange={updateAnswer} /></label>
+                )}
+
+                <label>{t.q9}<textarea name="wellbeing_priority" value={answers.wellbeing_priority} onChange={updateAnswer} required /></label>
+                <label>{t.q10}<textarea name="desired_change" value={answers.desired_change} onChange={updateAnswer} required /></label>
+
+                <fieldset>
+                  <legend>{t.q11}</legend>
+                  {t.commitmentOptions.map((option) => (
+                    <label className="choice" key={option}>
+                      <input type="radio" name="commitment" value={option} checked={answers.commitment === option} onChange={updateAnswer} required />{option}
+                    </label>
+                  ))}
+                </fieldset>
+
+                <fieldset>
+                  <legend>{t.q12}</legend>
+                  <label className="choice"><input type="radio" name="training_interest" value="group" checked={answers.training_interest === "group"} onChange={updateAnswer} required />{t.group}</label>
+                  <label className="choice"><input type="radio" name="training_interest" value="private" checked={answers.training_interest === "private"} onChange={updateAnswer} />{t.private}</label>
+                  <label className="choice"><input type="radio" name="training_interest" value="both" checked={answers.training_interest === "both"} onChange={updateAnswer} />{t.both}</label>
+                </fieldset>
+
+                <label>{t.q13}<textarea name="availability" value={answers.availability} onChange={updateAnswer} placeholder={t.q13Hint} required /></label>
+
+                {message && <p className="message" role="alert">{message}</p>}
+                <div className="button-row">
+                  <button className="secondary" type="button" onClick={() => goToStep(1)}>{t.back}</button>
+                  <button className="primary" type="submit" disabled={status === "sending"}>{status === "sending" ? "…" : t.submit}<span>↗</span></button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="form-panel">
+              <p className="step-label">BODY PULSE · JANUARY 2027</p>
+              <h1>{t.successTitle}</h1>
+              <p className="intro">{t.success}</p>
+            </div>
+          )}
+        </div>
+
+        <aside className="hero-art">
+          <div className="art-orbit orbit-one"></div>
+          <div className="art-orbit orbit-two"></div>
+          <div className="art-center"><span className="art-b">B</span><span className="art-p">P</span></div>
+          <p className="art-caption">STRENGTH<br />IN MOTION</p>
+          <div className="art-line"></div>
+        </aside>
+      </section>
+
+      <footer>
+        <span>BODY PULSE STUDIOS</span>
+        <span>{t.footer}</span>
+        <span>ALMADIES · DAKAR</span>
+      </footer>
+    </main>
+  );
+}

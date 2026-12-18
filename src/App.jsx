@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 
 const copy = {
@@ -102,6 +102,10 @@ export default function App() {
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
   const t = copy[lang];
+
+  if (window.location.pathname.replace(/\/$/, "") === "/admin") {
+    return <AdminDashboard />;
+  }
 
   function updateContact(e) {
     setContact({ ...contact, [e.target.name]: e.target.value });
@@ -327,6 +331,221 @@ export default function App() {
         <span>{t.footer}</span>
         <span>ALMADIES · DAKAR</span>
       </footer>
+    </main>
+  );
+}
+
+
+function AdminDashboard() {
+  const [session, setSession] = useState(null);
+  const [email, setEmail] = useState("info@bodypulsedakar.com");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [applications, setApplications] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [filter, setFilter] = useState("all");
+
+  useEffect(() => {
+    let active = true;
+    async function initialize() {
+      if (!supabase) {
+        setError("Database connection is not configured.");
+        setLoading(false);
+        return;
+      }
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (!active) return;
+      if (sessionError) setError(sessionError.message);
+      setSession(data?.session || null);
+      setLoading(false);
+    }
+    initialize();
+    const { data: listener } = supabase?.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+    }) || { data: { subscription: null } };
+    return () => {
+      active = false;
+      listener?.subscription?.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (session) loadApplications();
+  }, [session]);
+
+  async function signIn(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password
+    });
+    setBusy(false);
+    if (signInError) setError(signInError.message);
+    else {
+      setSession(data.session);
+      setPassword("");
+    }
+  }
+
+  async function loadApplications() {
+    setBusy(true);
+    setError("");
+    const { data, error: fetchError } = await supabase
+      .from("january_2027_applications")
+      .select("*")
+      .order("created_at", { ascending: false });
+    setBusy(false);
+    if (fetchError) setError(fetchError.message);
+    else {
+      setApplications(data || []);
+      if (selected) {
+        const refreshed = (data || []).find((item) => item.id === selected.id);
+        setSelected(refreshed || null);
+      }
+    }
+  }
+
+  async function changeStatus(id, nextStatus) {
+    setBusy(true);
+    setError("");
+    const { error: updateError } = await supabase
+      .from("january_2027_applications")
+      .update({ status: nextStatus })
+      .eq("id", id);
+    setBusy(false);
+    if (updateError) setError(updateError.message);
+    else await loadApplications();
+  }
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    setApplications([]);
+    setSelected(null);
+    setSession(null);
+  }
+
+  const filtered = applications.filter((app) => filter === "all" || app.status === filter);
+  const panel = {
+    minHeight: "100vh", background: "#f5f2ed", color: "#24211e",
+    fontFamily: "Arial, sans-serif", padding: "32px", boxSizing: "border-box"
+  };
+  const button = {
+    border: "1px solid #282522", background: "#282522", color: "#fff",
+    padding: "11px 16px", cursor: "pointer", letterSpacing: ".06em",
+    fontSize: "11px", textTransform: "uppercase"
+  };
+  const field = {
+    width: "100%", padding: "13px", border: "1px solid #cfc9c0",
+    background: "#fff", boxSizing: "border-box", fontSize: "15px"
+  };
+
+  if (loading) return <main style={panel}>Loading administrator access…</main>;
+
+  if (!session) {
+    return (
+      <main style={{ ...panel, display: "grid", placeItems: "center" }}>
+        <section style={{ width: "min(420px, 100%)", background: "#fff", padding: "36px", boxSizing: "border-box" }}>
+          <p style={{ fontSize: "11px", letterSpacing: ".16em" }}>BODY PULSE STUDIOS · PRIVATE</p>
+          <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: "34px" }}>Administrator login</h1>
+          <p style={{ color: "#68625c", lineHeight: 1.6 }}>January 2027 applications</p>
+          <form onSubmit={signIn} style={{ display: "grid", gap: "14px" }}>
+            <label style={{ display: "grid", gap: "7px", fontSize: "12px" }}>Email address
+              <input style={field} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </label>
+            <label style={{ display: "grid", gap: "7px", fontSize: "12px" }}>Password
+              <input style={field} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </label>
+            {error && <p style={{ color: "#a33", fontSize: "13px" }}>{error}</p>}
+            <button style={button} disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+          </form>
+        </section>
+      </main>
+    );
+  }
+
+  const answers = selected?.answers || {};
+  const answerLabels = [
+    ["enjoyment", "What do you genuinely enjoy doing?"],
+    ["stress_reset", "How do you decompress and take care of yourself?"],
+    ["exercise_relationship", "Your relationship with exercise"],
+    ["body_appreciation", "What do you love most about your body?"],
+    ["body_goals", "What would you like to improve?"],
+    ["fitness_goals", "Fitness goals for 2027"],
+    ["fitness_goals_other", "Other fitness goal"],
+    ["current_routine", "Current workout routine"],
+    ["consistency_barriers", "What has made consistency difficult?"],
+    ["consistency_barriers_other", "Other consistency barrier"],
+    ["wellbeing_priority", "When did you last prioritize your wellbeing?"],
+    ["desired_change", "What would feeling stronger change?"],
+    ["commitment", "Ready to prioritize health in 2027?"],
+    ["training_interest", "Training preference"],
+    ["availability", "Days and times available"]
+  ];
+
+  return (
+    <main style={panel}>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px", flexWrap: "wrap", borderBottom: "1px solid #d8d1c8", paddingBottom: "22px" }}>
+        <div>
+          <p style={{ fontSize: "10px", letterSpacing: ".18em" }}>BODY PULSE STUDIOS · PRIVATE ADMIN</p>
+          <h1 style={{ fontFamily: "Georgia, serif", fontSize: "32px", fontWeight: 400, margin: "8px 0" }}>January 2027 Applications</h1>
+          <p style={{ color: "#68625c", margin: 0 }}>{applications.length} application{applications.length === 1 ? "" : "s"}</p>
+        </div>
+        <div style={{ display: "flex", gap: "10px" }}>
+          <button style={{ ...button, background: "transparent", color: "#282522" }} onClick={loadApplications}>Refresh</button>
+          <button style={button} onClick={signOut}>Sign out</button>
+        </div>
+      </header>
+      {error && <p style={{ color: "#a33", padding: "12px 0" }}>{error}</p>}
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(260px, 360px) minmax(0, 1fr)", gap: "24px", marginTop: "24px" }}>
+        <section>
+          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "14px" }}>
+            {["all", "pending", "approved", "declined"].map((value) => (
+              <button key={value} onClick={() => setFilter(value)} style={{ ...button, padding: "9px 11px", background: filter === value ? "#282522" : "transparent", color: filter === value ? "#fff" : "#282522" }}>{value}</button>
+            ))}
+          </div>
+          <div style={{ display: "grid", gap: "8px" }}>
+            {filtered.map((app) => (
+              <button key={app.id} onClick={() => setSelected(app)} style={{ textAlign: "left", padding: "16px", border: selected?.id === app.id ? "2px solid #282522" : "1px solid #d8d1c8", background: "#fff", cursor: "pointer" }}>
+                <strong style={{ display: "block", fontSize: "14px", color: "#24211e" }}>{app.full_name}</strong>
+                <span style={{ display: "block", color: "#68625c", fontSize: "12px", marginTop: "5px" }}>{app.email}</span>
+                <span style={{ display: "block", color: "#68625c", fontSize: "10px", marginTop: "9px", textTransform: "uppercase" }}>{app.status || "pending"} · {new Date(app.created_at).toLocaleDateString()}</span>
+              </button>
+            ))}
+            {!filtered.length && <p style={{ color: "#68625c" }}>No applications in this view yet.</p>}
+          </div>
+        </section>
+        <section style={{ background: "#fff", padding: "24px", minHeight: "420px" }}>
+          {!selected ? <p style={{ color: "#68625c" }}>Select an application to read the full response.</p> : <>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: "16px", flexWrap: "wrap", borderBottom: "1px solid #e5e0d9", paddingBottom: "18px" }}>
+              <div>
+                <p style={{ fontSize: "10px", letterSpacing: ".14em", color: "#68625c" }}>APPLICANT</p>
+                <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: "27px", margin: "5px 0" }}>{selected.full_name}</h2>
+                <p style={{ margin: "5px 0", fontSize: "13px" }}>{selected.email} · {selected.phone}</p>
+              </div>
+              <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+                <button style={{ ...button, background: "#fff", color: "#282522" }} disabled={busy} onClick={() => changeStatus(selected.id, "pending")}>Pending</button>
+                <button style={button} disabled={busy} onClick={() => changeStatus(selected.id, "approved")}>Approve</button>
+                <button style={{ ...button, background: "#fff", color: "#282522" }} disabled={busy} onClick={() => changeStatus(selected.id, "declined")}>Decline</button>
+              </div>
+            </div>
+            <div style={{ display: "grid", gap: "18px", marginTop: "20px" }}>
+              {answerLabels.map(([key, label]) => (
+                <div key={key}>
+                  <p style={{ color: "#777069", fontSize: "10px", letterSpacing: ".08em", textTransform: "uppercase", margin: "0 0 6px" }}>{label}</p>
+                  <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6, margin: 0, fontSize: "14px" }}>
+                    {Array.isArray(answers[key]) ? answers[key].join(", ") : (answers[key] || "—")}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </>}
+        </section>
+      </div>
+      <p style={{ fontSize: "11px", color: "#777069", marginTop: "28px" }}>Applicant information is restricted to authenticated administrators.</p>
     </main>
   );
 }

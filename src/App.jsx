@@ -185,6 +185,27 @@ export default function App() {
         status: "pending"
       });
       if (error) throw error;
+
+      // Send notification emails through the Cloudflare Worker.
+      // Email delivery failure must not undo a successfully saved application.
+      try {
+        const emailResponse = await fetch("/api/notify-application", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contact,
+            answers,
+            language: lang
+          })
+        });
+        if (!emailResponse.ok) {
+          const emailError = await emailResponse.text();
+          console.error("Application email notification failed:", emailError);
+        }
+      } catch (emailError) {
+        console.error("Application email notification failed:", emailError);
+      }
+
       setStatus("success");
       goToStep(3);
     } catch (error) {
